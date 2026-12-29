@@ -31,3 +31,36 @@ def test_cli_template_run():
                            cwd=os.path.join(os.path.dirname(__file__), ".."))
         assert r.returncode == 0, r.stderr
         assert "Connector pack ready" in r.stdout
+
+def test_parse_curl_strips_url_credentials_and_path_token():
+    c = parse_curl("curl https://user:FAKEPASS123@api.example.com/reset/FAKETOKEN1234567890abcd")
+    assert c["host"] == "api.example.com"
+    assert "FAKEPASS123" not in str(c) and "FAKETOKEN" not in str(c)
+
+def test_generate_rejects_host_injection_and_private_ip():
+    import tempfile
+    for host in ['a.com"\nimport os', "127.0.0.1", "169.254.169.254",
+                 "api.example.com/path", "user@api.example.com"]:
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                generate("Test", host, "bearer", "desc", ["GET /"], [], d)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted unsafe host " + host)
+
+def test_generate_rejects_newline_name_and_refuses_overwrite():
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            generate("Bad\nName", "api.example.com", "bearer", "desc", ["GET /"], [], d)
+            raise AssertionError("accepted newline name")
+        except ValueError:
+            pass
+        generate("Acme", "api.example.com", "bearer", "desc", ["GET /"], [], d)
+        try:
+            generate("Acme", "api.example.com", "bearer", "desc", ["GET /"], [], d)
+            raise AssertionError("overwrote existing pack")
+        except FileExistsError:
+            pass
+        generate("Acme", "api.example.com", "bearer", "desc", ["GET /"], [], d, force=True)
