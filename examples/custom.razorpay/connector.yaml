@@ -1,0 +1,5 @@
+id: "custom.razorpay"
+title: "Razorpay"
+description: "Use Razorpay through its registered API. Payments, orders and refunds for Indian businesses"
+include_in_prompt: true
+require_auth: true
