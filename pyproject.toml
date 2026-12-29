@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "museplug"
+version = "0.1.0"
+description = "Generate Muse custom connector packs. Safety first: read-only default, write approval, secrets never printed."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+keywords = ["muse", "connector", "ai-agent", "api", "india", "smb"]
+
+[project.scripts]
+museplug = "museplug.cli:main"
+
+[tool.setuptools]
+packages = ["museplug"]
